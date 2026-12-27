@@ -122,18 +122,64 @@ function updatePlant($pdo, $id, $name, $price, $categoryId, $stock, $alerte)
 }
 
 
-function deletePlant($pdo, $id)
-{
-    $sql = "DELETE FROM plants
-            WHERE id = :id
-            AND NOT EXISTS (
-                SELECT 1
-                FROM order_items
-                WHERE order_items.plant_id = plants.id
-            )";
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([':id' => $id]);
+function deletePlant($pdo, $id){
+    try {
+        $pdo->beginTransaction();
 
-    return $stmt->rowCount();
+        $stmt = $pdo->prepare(
+            "SELECT id FROM plants WHERE id = :id FOR UPDATE"
+        );
+
+        $stmt->execute([':id' => $id]);
+
+        if (!$stmt->fetch()) {
+            $pdo->rollBack();
+            return 'not_found';
+        }
+
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*)
+             FROM order_items
+             WHERE plant_id = :id"
+        );
+
+        $stmt->execute([':id' => $id]);
+
+        if ((int)$stmt->fetchColumn() > 0) {
+            $pdo->rollBack();
+            return 'ordered';
+        }
+
+        $stmt = $pdo->prepare(
+            "DELETE FROM plant_suppliers
+             WHERE plant_id = :id"
+        );
+
+        $stmt->execute([':id' => $id]);
+
+        $stmt = $pdo->prepare(
+            "DELETE FROM plants WHERE id = :id"
+        );
+
+        $stmt->execute([':id' => $id]);
+
+        $pdo->commit();
+
+        return 'success';
+
+    } catch (PDOException $e) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        if ($e->getCode() === '23000') {
+            return 'constraint';
+        }
+
+        error_log($e->getMessage());
+
+        return 'error';
+    }
 }
