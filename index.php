@@ -1,11 +1,77 @@
+
 <?php
 
 session_start();
 
 require_once __DIR__ . "/config.php";
 require_once __DIR__ . "/src/plantes.php";
+require_once __DIR__ . "/src/categories.php";
 
-$plants = getAllPlants($pdo);
+$categories = getAllCategories($pdo);
+
+$search = $_GET['search'] ?? "";
+$category_id = $_GET['category_id'] ?? "";
+
+
+$search = is_string($search) ? trim($search) : "";
+$category_id = is_string($category_id) ? $category_id : "";
+
+
+$categoryInt = null;
+
+if ($category_id !== "") {
+    $validatedCategory = filter_var(
+        $category_id,
+        FILTER_VALIDATE_INT
+    );
+
+    if ($validatedCategory !== false && $validatedCategory > 0) {
+        foreach ($categories as $cat) {
+            if ((int)$cat['id'] === $validatedCategory) {
+                $categoryInt = $validatedCategory;
+                break;
+            }
+        }
+    }
+
+    if ($categoryInt === null) {
+        $category_id = "";
+    }
+}
+
+
+$limit = 10;
+
+$page = filter_var(
+    $_GET['page'] ?? 1,
+    FILTER_VALIDATE_INT
+);
+
+$page = ($page !== false && $page > 0) ? $page : 1;
+
+
+$totalPlants = countPlants(
+    $pdo,
+    $search,
+    $categoryInt
+);
+
+
+$totalPages = max(1, (int)ceil($totalPlants / $limit));
+
+
+$page = min($page, $totalPages);
+
+$offset = ($page - 1) * $limit;
+
+
+$plants = getAllPlants(
+    $pdo,
+    $search,
+    $categoryInt,
+    $limit,
+    $offset
+);
 
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -13,6 +79,7 @@ unset($_SESSION['flash']);
 require_once __DIR__ . "/includes/header.php";
 
 ?>
+
 
 <?php if ($flash): ?>
 
@@ -26,6 +93,79 @@ require_once __DIR__ . "/includes/header.php";
     </div>
 
 <?php endif; ?>
+
+
+<section class="bg-white border border-line rounded-card p-4 mb-6">
+
+    <form method="GET" action="index.php"
+          class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+        <div class="sm:col-span-2">
+
+            <label for="search" class="block font-medium mb-1">
+                Rechercher une plante
+            </label>
+
+            <input
+                type="search"
+                id="search"
+                name="search"
+                placeholder="Nom de la plante..."
+                value="<?= htmlspecialchars($search) ?>"
+                class="w-full border border-line rounded-lg px-3 py-2.5"
+            >
+
+        </div>
+
+        <div>
+
+            <label for="category_id" class="block font-medium mb-1">
+                Catégorie
+            </label>
+
+            <select
+                id="category_id"
+                name="category_id"
+                class="w-full bg-white border border-line rounded-lg px-3 py-2.5"
+            >
+
+                <option value="">Toutes les catégories</option>
+
+                <?php foreach ($categories as $cat): ?>
+
+                    <option
+                        value="<?= (int)$cat['id'] ?>"
+                        <?= (string)$category_id === (string)$cat['id'] ? 'selected' : '' ?>
+                    >
+                        <?= htmlspecialchars($cat['name']) ?>
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+        </div>
+
+        <div class="sm:col-span-3 flex justify-end gap-3">
+
+            <a href="index.php"
+               class="border border-line rounded-lg px-4 py-2 hover:bg-background">
+                Réinitialiser
+            </a>
+
+            <button
+                type="submit"
+                class="bg-brand text-white rounded-lg px-4 py-2 hover:opacity-90"
+            >
+                Rechercher
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
 
 <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 
@@ -57,7 +197,7 @@ require_once __DIR__ . "/includes/header.php";
         </h2>
 
         <span class="text-brand/75 text-xs">
-            <?= count($plants) ?> références
+            <?= $totalPlants ?> références
         </span>
     </div>
 
@@ -156,5 +296,55 @@ require_once __DIR__ . "/includes/header.php";
     </div>
 
 </section>
+
+
+<?php if ($totalPages > 1): ?>
+
+    <nav class="flex items-center justify-between mt-6"
+         aria-label="Pagination">
+
+        <div class="text-sm text-brand/75">
+            Page <?= $page ?> sur <?= $totalPages ?>
+            — <?= $totalPlants ?> plantes
+        </div>
+
+        <div class="flex gap-2">
+
+            <?php if ($page > 1): ?>
+
+                <a
+                    href="?<?= htmlspecialchars(http_build_query([
+                        'search' => $search,
+                        'category_id' => $category_id,
+                        'page' => $page - 1
+                    ])) ?>"
+                    class="border border-line rounded-lg px-4 py-2 hover:bg-background"
+                >
+                    Précédent
+                </a>
+
+            <?php endif; ?>
+
+            <?php if ($page < $totalPages): ?>
+
+                <a
+                    href="?<?= htmlspecialchars(http_build_query([
+                        'search' => $search,
+                        'category_id' => $category_id,
+                        'page' => $page + 1
+                    ])) ?>"
+                    class="border border-line rounded-lg px-4 py-2 hover:bg-background"
+                >
+                    Suivant
+                </a>
+
+            <?php endif; ?>
+
+        </div>
+
+    </nav>
+
+<?php endif; ?>
+
 
 <?php require_once __DIR__ . "/includes/footer.php"; ?>

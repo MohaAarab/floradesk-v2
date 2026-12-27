@@ -1,17 +1,15 @@
 <?php
 
-function getAllCategories($pdo){
+function getAllCategories($pdo)
+{
+    $sql = "SELECT id, name
+            FROM categories
+            ORDER BY name ASC";
 
-    $sql = "select 
-                    id,
-                    name
-            from categories
-            order by name asc";
+    $stmt = $pdo->query($sql);
 
-    $stmt = $pdo ->query($sql);
-
-    return $stmt ->fetchAll();
-    
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
 
 // print_r (getAllCategories($pdo));
