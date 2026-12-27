@@ -25,7 +25,7 @@ INSERT INTO plants (name, price, category_id, stock, alerte) VALUES
 ('Thyme',         30.00,  4, 14, 5);
 
 -- 3. suppliers
-INSERT INTO suppliers (name, city, phone) VALUES
+INSERT INTO suppliers (name, city, tele) VALUES
 ('Green Maroc', 'Safi',       '0600000001'),
 ('Atlas Plants','Marrakech',  '0600000002'),
 ('Nature Plus', 'Casablanca', '0600000003'),
