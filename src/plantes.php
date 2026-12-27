@@ -18,3 +18,18 @@ function getAllPlants($pdo) {
 
     return $stmt->fetchAll();
 }
+
+
+function addPlant($pdo, $name, $price, $categoryInt, $stockInt, $alerteInt){
+
+    $stmt = $pdo->prepare("INSERT INTO plants (name, price, category_id, stock, alerte)
+    VALUES (:name, :price, :category_id, :stock, :alerte)");
+    
+    $stmt->execute([
+        ':name' => $name ,
+        ':price' => $price,
+        ':stock'=> $stockInt,
+        ':alerte' => $alerteInt,
+        ':category_id'=>$categoryInt
+    ]);
+}

@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . "/config.php";
@@ -9,49 +10,124 @@ require_once __DIR__ . "/includes/header.php";
 
 ?>
 
-<h2>Liste des plantes</h2>
+<header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nom</th>
-            <th>Catégorie</th>
-            <th>Prix</th>
-            <th>Stock</th>
-            <th>Seuil</th>
-            <th>Statut</th>
-        </tr>
-    </thead>
+    <div>
+        <h1 class="text-2xl xl:text-[28px] font-semibold tracking-tight">
+            Inventaire des plantes
+        </h1>
 
-    <tbody>
+        <p class="mt-1 text-brand/75">
+            Gérez les plantes de votre pépinière.
+        </p>
+    </div>
 
-        <?php foreach ($plants as $plant): ?>
+    <a href="ajouter.php"
+       class="inline-flex items-center justify-center gap-2 bg-sage hover:bg-brand hover:text-white rounded-card px-4 py-3 font-medium transition-colors">
 
-            <tr>
-                <td><?= $plant['id'] ?></td>
-                <td><?= htmlspecialchars($plant['name']) ?></td>
-                <td><?= htmlspecialchars($plant['category']) ?></td>
-                <td><?= $plant['price'] ?> DH</td>
-                <td><?= $plant['stock'] ?></td>
-                <td><?= $plant['alerte'] ?></td>
+        <i data-lucide="plus" class="size-5"></i>
+        Ajouter une plante
 
-                <td>
-                    <?php if ($plant['stock'] <= $plant['alerte']): ?>
+    </a>
 
-                        Stock critique
+</header>
 
-                    <?php else: ?>
+<section class="bg-white border border-line rounded-card overflow-hidden">
 
-                        Stock normal
+    <div class="flex items-center justify-between p-4 border-b border-line">
+        <h2 class="text-lg font-semibold">
+            Liste des plantes
+        </h2>
 
-                    <?php endif; ?>
-                </td>
-            </tr>
+        <span class="text-brand/75 text-xs">
+            <?= count($plants) ?> références
+        </span>
+    </div>
 
-        <?php endforeach; ?>
+    <div class="overflow-x-auto">
 
-    </tbody>
-</table>
+        <table class="w-full text-left whitespace-nowrap">
+
+            <thead class="bg-sage">
+                <tr>
+                    <th class="px-4 py-3 font-medium">ID</th>
+                    <th class="px-4 py-3 font-medium">Nom</th>
+                    <th class="px-4 py-3 font-medium">Catégorie</th>
+                    <th class="px-4 py-3 font-medium">Prix</th>
+                    <th class="px-4 py-3 font-medium">Stock</th>
+                    <th class="px-4 py-3 font-medium">Seuil</th>
+                    <th class="px-4 py-3 font-medium">Statut</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-line">
+
+                <?php foreach ($plants as $plant): ?>
+
+                    <tr class="hover:bg-background transition-colors">
+
+                        <td class="px-4 py-4">
+                            <?= $plant['id'] ?>
+                        </td>
+
+                        <td class="px-4 py-4 font-semibold">
+                            <?= htmlspecialchars($plant['name']) ?>
+                        </td>
+
+                        <td class="px-4 py-4">
+                            <?= htmlspecialchars($plant['category']) ?>
+                        </td>
+
+                        <td class="px-4 py-4 tabular-nums">
+                            <?= number_format($plant['price'], 2, ',', ' ') ?> DH
+                        </td>
+
+                        <td class="px-4 py-4">
+                            <?= $plant['stock'] ?>
+                        </td>
+
+                        <td class="px-4 py-4">
+                            <?= $plant['alerte'] ?>
+                        </td>
+
+                        <td class="px-4 py-4">
+
+                            <?php if ($plant['stock'] <= $plant['alerte']): ?>
+
+                                <span class="bg-amber-100 text-critical px-3 py-1 rounded-md text-xs font-medium">
+                                    Stock critique
+                                </span>
+
+                            <?php else: ?>
+
+                                <span class="bg-sage text-brand px-3 py-1 rounded-md text-xs font-medium">
+                                    Disponible
+                                </span>
+
+                            <?php endif; ?>
+
+                        </td>
+
+                    </tr>
+
+                <?php endforeach; ?>
+
+                <?php if (empty($plants)): ?>
+
+                    <tr>
+                        <td colspan="7" class="text-center py-12 text-brand/75">
+                            Aucune plante trouvée.
+                        </td>
+                    </tr>
+
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
 
 <?php require_once __DIR__ . "/includes/footer.php"; ?>
