@@ -25,7 +25,7 @@ INSERT INTO plants (name, price, category_id, stock, alerte) VALUES
 ('Thyme',         30.00,  4, 14, 5);
 
 -- 3. suppliers
-INSERT INTO suppliers (name, city, phone) VALUES
+INSERT INTO suppliers (name, city, tele) VALUES
 ('Green Maroc', 'Safi',       '0600000001'),
 ('Atlas Plants','Marrakech',  '0600000002'),
 ('Nature Plus', 'Casablanca', '0600000003'),
@@ -100,3 +100,5 @@ INSERT INTO order_items (order_id, plant_id, unit_price, quantity) VALUES
 (9,  10, 65.00,  4),
 (10, 1,  150.00, 1),
 (10, 13, 25.00,  2);
+
+

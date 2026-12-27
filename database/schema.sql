@@ -9,7 +9,7 @@ CREATE TABLE `plants` (
   `price` decimal(8,2) NOT NULL CHECK (price >0),
   `category_id` integer NOT NULL,
   `stock` integer NOT NULL CHECK (stock >=0),
-  `alerte` integer NOT NULL CHECK (alerte >0)
+  `alerte` integer NOT NULL CHECK (alerte >=0)
 );
 
 CREATE TABLE `suppliers` (

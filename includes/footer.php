@@ -1,8 +1,17 @@
+
+<footer class="lg:hidden mt-8 border-t border-line pt-4 text-xs text-brand/75">
+    FloraDesk © <?= date('Y') ?>
+</footer>
+
 </main>
 
-<footer>
-    <p>FloraDesk Admin &copy; <?= date('Y') ?></p>
-</footer>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+if (window.lucide) {
+    window.lucide.createIcons();
+}
+</script>
 
 </body>
 </html>
