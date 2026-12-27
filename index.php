@@ -1,14 +1,31 @@
-
 <?php
+
+session_start();
 
 require_once __DIR__ . "/config.php";
 require_once __DIR__ . "/src/plantes.php";
 
 $plants = getAllPlants($pdo);
 
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+
 require_once __DIR__ . "/includes/header.php";
 
 ?>
+
+<?php if ($flash): ?>
+
+    <div class="mb-5 rounded-lg p-4
+        <?= $flash['type'] === 'success'
+            ? 'bg-green-50 border border-green-200 text-green-800'
+            : 'bg-red-50 border border-red-200 text-red-800' ?>">
+
+        <?= htmlspecialchars($flash['message']) ?>
+
+    </div>
+
+<?php endif; ?>
 
 <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 

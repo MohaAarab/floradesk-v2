@@ -1,37 +1,88 @@
 
 <?php
 
+session_start();
+
 require_once __DIR__ . "/config.php";
 require_once __DIR__ . "/src/categories.php";
 require_once __DIR__ . "/src/plantes.php";
 require_once __DIR__ . "/functions.php";
 
 $categories = getAllCategories($pdo);
+
+$name = "";
+$price = "";
+$stock = "0";
+$alerte = "0";
+$category_id = "";
+
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
+    // Récupération des données
     $name = $_POST['name'] ?? "";
     $price = $_POST['price'] ?? "";
     $stock = $_POST['stock'] ?? "";
     $alerte = $_POST['alerte'] ?? "";
     $category_id = $_POST['category_id'] ?? "";
 
-   [$errors,$stockInt,$alerteInt,$categoryInt] = validation($name,$price,$stock,$alerte,$category_id,$categories);
+    // Normalisation des valeurs pour l'affichage
+    $name = is_string($name) ? $name : "";
+    $price = is_string($price) ? $price : "";
+    $stock = is_string($stock) ? $stock : "";
+    $alerte = is_string($alerte) ? $alerte : "";
+    $category_id = is_string($category_id) ? $category_id : "";
 
-    if(count($errors) === 0){
-        addPlant($pdo, $name, $price, $categoryInt, $stockInt, $alerteInt);
-   }
-    
+    // Validation
+    [
+        $errors,
+        $name,
+        $stockInt,
+        $alerteInt,
+        $categoryInt
+    ] = validation(
+        $name,
+        $price,
+        $stock,
+        $alerte,
+        $category_id,
+        $categories
+    );
+
+    // Insertion si aucune erreur
+    if (count($errors) === 0) {
+
+        try {
+
+            addPlant(
+                $pdo,
+                $name,
+                $price,
+                $categoryInt,
+                $stockInt,
+                $alerteInt
+            );
+
+            $_SESSION['flash'] = [
+                'type' => 'success',
+                'message' => 'La plante a été ajoutée avec succès.'
+            ];
+
+            header("Location: index.php");
+            exit;
+
+        } catch (PDOException $e) {
+
+            $errors['database'] = "Une erreur est survenue lors de l'ajout de la plante.";
+
+        }
+    }
 }
 
 require_once __DIR__ . "/includes/header.php";
 
-
-
 ?>
-
-
 
 <header class="mb-6">
 
@@ -110,6 +161,7 @@ require_once __DIR__ . "/includes/header.php";
                     name="name"
                     maxlength="100"
                     placeholder="Ex : Monstera"
+                    value="<?= htmlspecialchars($name) ?>"
                     required
                     class="w-full border border-line rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sage"
                 >
@@ -130,6 +182,7 @@ require_once __DIR__ . "/includes/header.php";
                     max="999999.99"
                     step="0.01"
                     placeholder="49.50"
+                    value="<?= htmlspecialchars($price) ?>"
                     required
                     class="w-full border border-line rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sage"
                 >
@@ -149,13 +202,17 @@ require_once __DIR__ . "/includes/header.php";
                     class="w-full bg-white border border-line rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sage"
                 >
 
-                    <option value="" disabled selected>
+                    <option value="" disabled
+                        <?= $category_id === "" ? 'selected' : '' ?>>
                         Choisir une catégorie
                     </option>
 
                     <?php foreach ($categories as $cat): ?>
 
-                        <option value="<?= (int)$cat['id'] ?>">
+                        <option
+                            value="<?= (int)$cat['id'] ?>"
+                            <?= (string)$category_id === (string)$cat['id'] ? 'selected' : '' ?>
+                        >
                             <?= htmlspecialchars($cat['name']) ?>
                         </option>
 
@@ -177,7 +234,7 @@ require_once __DIR__ . "/includes/header.php";
                     name="stock"
                     min="0"
                     step="1"
-                    value="0"
+                    value="<?= htmlspecialchars($stock) ?>"
                     required
                     class="w-full border border-line rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sage"
                 >
@@ -196,7 +253,7 @@ require_once __DIR__ . "/includes/header.php";
                     name="alerte"
                     min="0"
                     step="1"
-                    value="0"
+                    value="<?= htmlspecialchars($alerte) ?>"
                     required
                     class="w-full border border-line rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sage"
                 >
@@ -238,8 +295,3 @@ require_once __DIR__ . "/includes/header.php";
 </section>
 
 <?php require_once __DIR__ . "/includes/footer.php"; ?>
-
-
-<?php require_once __DIR__ . "/includes/footer.php"; ?>
-
-
