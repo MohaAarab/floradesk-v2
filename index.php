@@ -74,6 +74,7 @@ require_once __DIR__ . "/includes/header.php";
                     <th class="px-4 py-3 font-medium">Stock</th>
                     <th class="px-4 py-3 font-medium">Seuil</th>
                     <th class="px-4 py-3 font-medium">Statut</th>
+                    <th class="px-4 py-3 font-medium">Actions</th>
                 </tr>
             </thead>
 
@@ -125,6 +126,15 @@ require_once __DIR__ . "/includes/header.php";
 
                         </td>
 
+                        <td class="px-4 py-4">
+                            <a
+                                href="modifier.php?id=<?= (int)$plant['id'] ?>"
+                                class="inline-flex items-center gap-2 bg-sage hover:bg-brand hover:text-white rounded-lg px-3 py-2 transition-colors"
+                            >
+                                <i data-lucide="pencil" class="size-4"></i>
+                                Modifier
+                            </a>
+                        </td>
                     </tr>
 
                 <?php endforeach; ?>
